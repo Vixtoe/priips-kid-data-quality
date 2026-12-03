@@ -1,21 +1,26 @@
 # Requirements Summary
 
 ## Purpose of a PRIIPs KID
-A Key Information Document (KID) gives standardized pre-contractual information about a Packaged Retail and Insurance-based Investment Product (PRIIP) so investors can understand its nature, risks, costs, potential gains and losses, and compare it against other products. It is not marketing material.
+A Key Information Document (KID) gives standardized pre-contractual information about a Packaged Retail and Insurance-based Investment Product (PRIIP) so investors can understand its nature, risks, costs, potential gains and losses, and compare it against other products. Under Article 8(2) of Regulation (EU) No 1286/2014, it must carry a statement that it is not marketing material.
 
 ## Target Audience
-The KID is designed for **retail investors** (as defined under EU PRIIPs rules). It presents core product disclosures in a concise, standardized format to support informed pre-investment decisions. *(Verify the page limit on EUR-Lex before publishing.)*
+The KID is designed for **retail investors** (as defined under EU PRIIPs rules). It presents core product disclosures in a concise, standardized format to support informed pre-investment decisions.
 
 ## Main Sections in a KID
-Under the PRIIPs framework (Regulation (EU) No 1286/2014 and Delegated Regulation (EU) 2017/653), KIDs follow a standardized section structure:
-* **Header / Title & Purpose:** Document title, standardized purpose statement, product/manufacturer details, supervisory authority, and production/revision date.
-* **What is this product?:** Type/legal structure, term/maturity/termination conditions, objectives and investment policy/strategy, intended retail investor profile, and depositary/practical details.
-* **What are the risks and what could I get in return?:** Summary Risk Indicator (SRI on a 1–7 scale), risk explanations/limitations, capital loss/protection disclosures, and performance scenarios.
-* **What happens if [manufacturer] is unable to pay out?:** Insolvency/safekeeping and guarantee/compensation scheme information.
-* **What are the costs?:** Costs over time and composition of costs (one-off entry/exit, ongoing management/other administrative and transaction costs, and incidental/performance fees).
-* **How long should I hold it and can I take money out early?:** Recommended/minimum holding period rationale, disinvestment options, and early-exit consequences.
-* **How can I complain?:** Complaints procedure and contact details.
-* **Other relevant information:** Additional regulatory/practical disclosures and referenced documents/annexes. *(For exact legal wording and calculation rules, verify directly against Regulation (EU) No 1286/2014, Delegated Regulation (EU) 2017/653, and each fund's KID.)*
+Under Article 8(3) of Regulation (EU) No 1286/2014, KIDs follow a standardized section structure, with detailed presentation rules set out in Delegated Regulation (EU) 2017/653:
+* **Header / Title & Purpose:** The title "Key Information Document," the explanatory statement, the PRIIP name, manufacturer identity and contact details, competent authority, and the date of the document (Article 8(1)–(3)(a)).
+* **Comprehension alert:** Where applicable, the statement "You are about to purchase a product that is not simple and may be difficult to understand" (Article 8(3)(b)).
+* **What is this product?:** Type of PRIIP, objectives and how they are achieved, intended retail investor profile, insurance benefits where relevant, and term (Article 8(3)(c)).
+* **What are the risks and what could I get in return?:** Summary Risk Indicator (SRI on a 1–7 scale) with explanation, possible maximum loss and capital protection, performance scenarios, and tax-legislation statement (Article 8(3)(d)).
+* **What happens if [manufacturer] is unable to pay out?:** Whether the loss is covered by an investor compensation or guarantee scheme, and which risks are and are not covered (Article 8(3)(e)).
+* **What are the costs?:** Direct and indirect costs, one-off and recurring costs, summary indicators, and total aggregate costs in monetary and percentage terms (Article 8(3)(f)).
+* **How long should I hold it and can I take money out early?:** Cooling-off period where applicable, recommended and required minimum holding period, disinvestment conditions and fees, and consequences of early exit (Article 8(3)(g)).
+* **How can I complain?:** How and to whom a complaint can be made (Article 8(3)(h)).
+* **Other relevant information:** Additional information documents to be provided, excluding marketing material (Article 8(3)(i)).
+
+*Note: Article 8 does not require an SFDR category. Where a KID includes one, as the equity ETF's does, the project checks it, but the field is not mandatory under the regulation.*
+
+*For exact calculation rules and presentation details, verify against Delegated Regulation (EU) 2017/653 and each fund's KID.*
 
 ## Sample Product Team User Stories
 * As a **data product analyst**, I want to compare extracted fields across an equity KID and a bond KID so that I can identify structural and asset-class differences.
