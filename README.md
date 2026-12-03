@@ -1,13 +1,13 @@
 # PRIIPs KID Field Mapping & Data Quality Check
 
-![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)
 ![pandas](https://img.shields.io/badge/pandas-Data%20Validation-150458?logo=pandas&logoColor=white)
 ![Regulation](https://img.shields.io/badge/EU%20PRIIPs-1286%2F2014%20%7C%202017%2F653-003399)
 ![Status](https://img.shields.io/badge/Status-Portfolio%20Prototype-2ea44f)
 
 ## Project overview
 
-This project compares two public PRIIPs Key Information Documents (KIDs): an equity ETF (ISIN `[verify]`, Franklin EM Multi-Factor Equity UCITS ETF) and a credit bond fund (ISIN `[verify]`, Vanguard Global Credit Bond Fund). It covers a field inventory, a generic target schema mapping, a `pandas` data-quality script, and a product backlog.
+This project compares two public PRIIPs Key Information Documents (KIDs): an equity ETF (ISIN `IE00BF2B0K52`, Franklin EM Multi-Factor Equity UCITS ETF) and a credit bond fund (ISIN `IE00BF7MPY22`, Vanguard Global Credit Bond Fund). It covers a field inventory, a target schema mapping, a `pandas` data-quality script, and a product backlog.
 
 ## Business context
 
@@ -15,32 +15,36 @@ This project explores how pre-contractual retail fund disclosure data is structu
 
 ## Repository structure
 
-- `README.md`: project summary, run instructions, findings, limitations, and roadmap
+- `README.md`: project summary, run instructions, findings, limitations, and next steps
 - `requirements.md`: KID purpose, target audience, core sections, and sample user stories
 - `field_inventory.md`: section, field name, raw value, data type, and completeness notes for both KIDs
-- `data_mapping.md`: target schema mappings, cleaning transformations, and validation rules
-- `dq_check.py`: `pandas` script for completeness, range and format, and cross-document consistency checks
+- `data_mapping.md`: target schema, transformations, and validation rules (41 fields)
+- `dq_check.py`: `pandas` script for completeness, range and format, and cross-document checks
 - `backlog.md`: user stories with acceptance criteria and status (`Done` or `To Do`)
 
 ## Approach
 
-1. **Field inventory:** Extracted section, field name, raw value, data type, and completeness notes directly from both source KIDs. No values were inferred.
-2. **Data mapping:** Mapped source fields to a normalized target schema, with cleaning transformations and validation rules.
-3. **Data-quality check:** `dq_check.py` detects missing fields, out-of-range or invalid values, and cross-document format inconsistencies. It prints a summary count table and a detailed issue list.
-4. **Backlog:** Completed checks are marked `Done`. Planned enhancements are marked `To Do`, each with acceptance criteria.
+1. **Field inventory:** Extracted section, field name, raw value, data type, and completeness notes from both source KIDs. Fields the documents do not state are flagged, not filled in.
+2. **Data mapping:** Defined a target schema of 41 fields, with source fields, transformations, and validation rules.
+3. **Data-quality check:** `dq_check.py` validates 18 of the 41 fields for both funds. It detects missing fields, out-of-range or invalid values, and cross-document format differences. It prints a summary count table and a detailed issue list.
+4. **Backlog:** Implemented checks are marked `Done`. Planned enhancements are marked `To Do`, each with acceptance criteria.
 
 ## Data mapping summary
 
-Mapped fields cover:
+The validation script covers:
 - **Product identification:** `product_name`, `share_class_name`, `isin`
 - **Dates and governance:** `kid_production_date`, `complexity_warning_text`, `nav_termination_threshold_amount`
-- **Fund attributes:** `base_currency_code`
+- **Fund attributes:** `sfdr_classification`, `base_currency_code`
 - **Risk and holding horizon:** `sri_score`, `recommended_holding_period_years`, `example_investment_amount`
 - **Performance scenarios:** `scenario_annual_return_pct`, `scenario_historical_period`
 - **Costs:** `total_costs_amount`, `reduction_in_yield_pct`, `ongoing_management_cost_pct`, `transaction_cost_pct`
-- **Fixed-income metrics:** applicable to the bond fund only, and marked not applicable for the equity ETF
+- **Fixed-income metrics:** applicable to the bond fund only. Marked not applicable for the equity ETF.
+
+The remaining mapping rows, such as manufacturer details, depositary, and complaints contacts, are documented in `data_mapping.md` but not yet checked by the script.
 
 ## How to run the script
+
+Requires Python 3.9 or later.
 
 1. Install pandas: `pip3 install pandas`
 2. From the project folder, run: `python3 dq_check.py`
@@ -57,11 +61,14 @@ Running `dq_check.py` produced **6 total issues**: **5 missing fields**, **0 out
 
 ## Limitations
 
-- Field definitions are typed into `dq_check.py` from two single-language KIDs. The checks validate these two documents, not any KID in general.
-- Fields are not parsed dynamically from PDFs or external files.
+- The checks validate these two documents, not any KID in general. Field definitions are typed into `dq_check.py`.
+- Normalized values were entered by hand from the raw KID text (for example, `"5 year(s)"` becomes `5`). The script validates the normalized values. It does not parse the raw strings.
+- The bond fund's base currency is flagged as missing because the KID does not state it as a field, even though all of its amounts are in USD.
 - Regulatory rules should be verified against PRIIPs legislation and each issuer's official KID and prospectus.
 
 ## Next steps
 
-- Load KID records from an external CSV or JSON file, and export validation reports to disk.
+- Parse raw KID strings automatically, and load records from an external CSV or JSON file.
+- Export validation reports to disk.
 - Add unit tests for boundary values, date parsing, and cross-fund checks.
+- Implement the remaining mapping rules.
