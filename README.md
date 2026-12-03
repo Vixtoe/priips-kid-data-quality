@@ -75,8 +75,8 @@ Running `dq_check.py` produced **6 total issues**: **5 missing fields**, **0 out
 
 Documentation and backlog items for this prototype are organized in Confluence (**PRIIPs KID Field Mapping**) and Jira (**PRIIPs KID Validation** Kanban board, with `US-01` to `US-05` in **Done** and `US-06` to `US-07` in **To Do**):
 
-- [Confluence Requirements Page](docs/confluence_requirements.jpg)
-- [Jira Kanban Board](docs/jira_board.png)
+- [Confluence Requirements Page](confluence_requirements.png)
+- [Jira Kanban Board](jira_board.png)
 
 ## Next steps
 
