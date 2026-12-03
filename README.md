@@ -11,7 +11,7 @@ This project compares two public PRIIPs Key Information Documents (KIDs): an equ
 
 ## Business context
 
-This project explores how pre-contractual retail fund disclosure data is structured and validated under PRIIPs rules: Article 8 of Regulation (EU) No 1286/2014 (the KID requirements) and the detailed presentation rules in Delegated Regulation (EU) 2017/653. It is a portfolio prototype, not a production system.
+This project explores how pre-contractual retail fund disclosure data is structured and validated under PRIIPs rules: Article 8 of Regulation (EU) No 1286/2014 (the KID requirements) and Delegated Regulation (EU) 2017/653 (the detailed content and presentation rules, including the Annex I template). It is a portfolio prototype, not a production system.
 
 ## Repository structure
 
