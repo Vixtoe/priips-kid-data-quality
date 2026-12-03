@@ -195,15 +195,16 @@ def build_kid_records() -> list[dict]:
             "is_missing_in_doc": False,
         },
         {
+            # Not applicable to equity funds: marked NOT_APPLICABLE, not missing.
             "fund_id": "IE00BF2B0K52",
             "fund_type": "equity",
             "target_field": "fixed_income_metrics",
             "source_field": "Fixed-income numerical metrics (duration, YTM, credit score)",
             "raw_value": None,
-            "normalized_value": None,
+            "normalized_value": "NOT_APPLICABLE",
             "data_type": "number",
             "format_pattern": "numeric",
-            "is_missing_in_doc": True,
+            "is_missing_in_doc": False,
         },
         # --- Bond KID: Vanguard Global Credit Bond Fund (IE00BF7MPY22) ---
         {
@@ -426,6 +427,10 @@ def validate_row(row: pd.Series) -> list[tuple[str, str]]:
     target = row["target_field"]
     val = row["normalized_value"]
     raw = row["raw_value"]
+
+    # 0. Not-applicable fields are neither valid nor missing; skip them.
+    if val == "NOT_APPLICABLE":
+        return issues
 
     # 1. Missing field check
     if (
