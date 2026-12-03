@@ -1,4 +1,4 @@
-# 5. Jira-Style Backlog
+# Jira-Style Backlog
 
 ### US-01: Extract and Load Dual-Fund KID Field Records
 * **Story:** As a **data engineer**, I want **to load extracted fields from both the equity and bond KIDs into a structured `pandas` DataFrame**, so that **both documents can be processed through a single validation pipeline**.
@@ -15,7 +15,7 @@
 * **Status:** **Done**
 
 ### US-03: Validate Field Ranges, Formats, and Allowed Values
-* **Story:** As a **data quality engineer**, I want **every populated field to be checked against its Step 3 validation rule**, so that **invalid dates, out-of-range scores or percentages, and malformed identifiers are caught automatically**.
+* **Story:** As a **data quality engineer**, I want **every populated field to be checked against its data mapping validation rule**, so that **invalid dates, out-of-range scores or percentages, and malformed identifiers are caught automatically**.
 * **Acceptance Criteria:**
   * Checks enforce ISIN structure, valid `DD/MM/YYYY` KID dates, `SRI` integers in `1..7`, positive holding periods and example investment amounts, non-negative monetary figures, allowed SFDR categories (`Article 6`, `Article 8`, `Article 9`), 3-letter currency codes, and percentage bounds.
   * Any rule failure is recorded with `issue_type="out_of_range"` and a descriptive detail message.
