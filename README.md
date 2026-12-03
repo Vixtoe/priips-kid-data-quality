@@ -47,10 +47,13 @@ Mapped fields cover:
 
 ## Key findings
 
-Running `dq_check.py` produced **[X] total issues** (**[X] missing fields**, **[X] out-of-range values**, **[X] inconsistent formats**). Paste the summary table from your output here.
+Running `dq_check.py` produced **6 total issues**: **5 missing fields**, **0 out-of-range values**, and **1 inconsistent format**.
 
-- **Missing fields:** `[list from your output]`. Fixed-income metrics are not counted as missing for the equity ETF, since they do not apply to equity funds.
-- **Inconsistent format:** `scenario_historical_period` uses `Month YYYY - Month YYYY` for one fund and `YYYY - YYYY` for the other. This difference reflects how each issuer formats its data. The fix could be a normalization step in the pipeline, or a report to the issuer, depending on the use case.
+- **Missing fields (5):**
+  - Equity ETF (`IE00BF2B0K52`): `complexity_warning_text`, `nav_termination_threshold_amount`
+  - Bond fund (`IE00BF7MPY22`): `sfdr_classification`, `base_currency_code`, `fixed_income_metrics`
+- **Not applicable (not counted):** `fixed_income_metrics` for the equity ETF, since fixed-income metrics do not apply to equity funds.
+- **Inconsistent format (1):** `scenario_historical_period` uses `Month YYYY - Month YYYY` for the equity ETF (`October 2017 - October 2022`) and `YYYY - YYYY` for the bond fund (`2020 - 2023`). This reflects how each issuer reports its scenario periods. The fix could be a normalization step in the pipeline, or a report to the issuer.
 
 ## Limitations
 
