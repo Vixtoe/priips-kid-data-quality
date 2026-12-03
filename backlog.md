@@ -1,4 +1,4 @@
-# 5. Jira-Style Backlog
+# Jira-Style Backlog
 
 ### US-01: Extract and Load Dual-Fund KID Field Records
 * **Story:** As a **data engineer**, I want **to load extracted fields from both the equity and bond KIDs into a structured `pandas` DataFrame**, so that **both documents can be processed through a single validation pipeline**.
@@ -8,21 +8,22 @@
 * **Status:** **Done**
 
 ### US-02: Detect Missing or Unfound KID Fields
-* **Story:** As a **regulatory reporting intern**, I want **the validation script to flag missing or unfound fields across each KID**, so that **incomplete disclosures or asset-class omissions are surfaced before downstream use**.
+* **Story:** As a **regulatory reporting intern**, I want **the validation script to flag missing or unfound fields across each KID**, so that **incomplete disclosures are surfaced before downstream use**.
 * **Acceptance Criteria:**
   * Any record marked `is_missing_in_doc=True` or having a `None` / `NaN` / blank `normalized_value` is logged as a `missing_field` issue.
-  * Missing/unfound items in `IE00BF2B0K52` (e.g., complexity warning, NAV termination threshold, fixed-income numerical metrics) and `IE00BF7MPY22` (e.g., SFDR category, base currency, fixed-income numerical metrics) are reported without inventing values.
+  * Missing items in `IE00BF2B0K52` (complexity warning, NAV termination threshold) and `IE00BF7MPY22` (SFDR category, base currency, fixed-income numerical metrics) are reported without inventing values.
+  * Fixed-income metrics are marked `NOT_APPLICABLE` for `IE00BF2B0K52` and are not reported as missing, since they do not apply to equity funds.
 * **Status:** **Done**
 
 ### US-03: Validate Field Ranges, Formats, and Allowed Values
-* **Story:** As a **data quality engineer**, I want **every populated field to be checked against its Step 3 validation rule**, so that **invalid dates, out-of-range scores or percentages, and malformed identifiers are caught automatically**.
+* **Story:** As a **data quality engineer**, I want **every populated field to be checked against its data mapping validation rule**, so that **invalid dates, out-of-range scores or percentages, and malformed identifiers are caught automatically**.
 * **Acceptance Criteria:**
   * Checks enforce ISIN structure, valid `DD/MM/YYYY` KID dates, `SRI` integers in `1..7`, positive holding periods and example investment amounts, non-negative monetary figures, allowed SFDR categories (`Article 6`, `Article 8`, `Article 9`), 3-letter currency codes, and percentage bounds.
   * Any rule failure is recorded with `issue_type="out_of_range"` and a descriptive detail message.
 * **Status:** **Done**
 
 ### US-04: Flag Cross-Document Format Inconsistencies
-* **Story:** As a **data product analyst**, I want **the script to compare field representations across the equity and bond KIDs**, so that **inconsistent formats—such as `Month YYYY - Month YYYY` versus `YYYY - YYYY` scenario periods—are highlighted**.
+* **Story:** As a **data product analyst**, I want **the script to compare field representations across the equity and bond KIDs**, so that **inconsistent formats, such as `Month YYYY - Month YYYY` versus `YYYY - YYYY` scenario periods, are highlighted**.
 * **Acceptance Criteria:**
   * The script groups records by `target_field` across both funds and compares `format_pattern`.
   * When `format_pattern` differs between `IE00BF2B0K52` and `IE00BF7MPY22`, an `inconsistent_format` issue is emitted referencing both raw values and patterns.
