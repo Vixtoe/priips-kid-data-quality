@@ -1,10 +1,10 @@
-# 1. Requirements Summary
+# Requirements Summary
 
 ## Purpose of a PRIIPs KID
-A Key Information Document (KID) gives standardized pre-contractual information about a Packaged Retail and Insurance-based Investment Product (PRIIP) so investors can understand its nature, risks, costs, potential gains/losses, and compare it against other products (rather than acting as marketing material).
+A Key Information Document (KID) gives standardized pre-contractual information about a Packaged Retail and Insurance-based Investment Product (PRIIP) so investors can understand its nature, risks, costs, potential gains and losses, and compare it against other products. It is not marketing material.
 
 ## Target Audience
-The KID is designed for **retail investors** (as defined under EU PRIIPs rules), presenting core product disclosures clearly—typically within a concise limit (up to three pages under EU summaries)—to support informed pre-investment decisions.
+The KID is designed for **retail investors** (as defined under EU PRIIPs rules). It presents core product disclosures in a concise, standardized format to support informed pre-investment decisions. *(Verify the page limit on EUR-Lex before publishing.)*
 
 ## Main Sections in a KID
 Under the PRIIPs framework (Regulation (EU) No 1286/2014 and Delegated Regulation (EU) 2017/653), KIDs follow a standardized section structure:
@@ -19,5 +19,5 @@ Under the PRIIPs framework (Regulation (EU) No 1286/2014 and Delegated Regulatio
 
 ## Sample Product Team User Stories
 * As a **data product analyst**, I want to compare extracted fields across an equity KID and a bond KID so that I can identify structural and asset-class differences.
-* As a **regulatory reporting intern**, I want to flag missing or implicit fields (such as SFDR category, base currency, or holding-period terms) so that they are visible before downstream ingestion.
-* As a **data quality engineer**, I want to standardize date, currency, and percentage formats across different issuers so that downstream tables stay consistent.
+* As a **regulatory reporting intern**, I want to flag missing or implicit fields (such as SFDR category or base currency) so that they are visible before downstream ingestion.
+* As a **data quality engineer**, I want to validate date, currency, and percentage formats across different issuers so that inconsistencies are flagged before downstream tables are built.
