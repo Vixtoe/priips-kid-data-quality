@@ -1,4 +1,4 @@
-# 2. Field Inventory
+# Field Inventory
 
 ## Equity Fund KID — Franklin EM Multi-Factor Equity UCITS ETF (`IE00BF2B0K52`)
 
