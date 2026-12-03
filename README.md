@@ -2,6 +2,8 @@
 
 ![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)
 ![pandas](https://img.shields.io/badge/pandas-Data%20Validation-150458?logo=pandas&logoColor=white)
+![Jira](https://img.shields.io/badge/Jira-Kanban%20Backlog-0052CC?logo=jira&logoColor=white)
+![Confluence](https://img.shields.io/badge/Confluence-Documentation-172B4D?logo=confluence&logoColor=white)
 ![Regulation](https://img.shields.io/badge/EU%20PRIIPs-1286%2F2014%20%7C%202017%2F653-003399)
 ![Status](https://img.shields.io/badge/Status-Portfolio%20Prototype-2ea44f)
 
@@ -21,6 +23,8 @@ This project explores how pre-contractual retail fund disclosure data is structu
 - `data_mapping.md`: target schema, transformations, and validation rules (41 fields)
 - `dq_check.py`: `pandas` script for completeness, range and format, and cross-document checks
 - `backlog.md`: user stories with acceptance criteria and status (`Done` or `To Do`)
+- `docs/confluence_requirements.jpg`: screenshot of the published Requirements page in Confluence
+- `docs/jira_board.png`: screenshot of the PRIIPs KID Validation Kanban board in Jira
 
 ## Approach
 
@@ -66,6 +70,13 @@ Running `dq_check.py` produced **6 total issues**: **5 missing fields**, **0 out
 - The bond fund's base currency is flagged as missing because the KID does not state it as a field, even though all of its amounts are in USD.
 - Article 8 of Regulation (EU) No 1286/2014 does not require an SFDR category. The equity KID includes one, so the script checks it, but it is not a mandatory KID field under the regulation.
 - Regulatory rules should be verified against PRIIPs legislation and each issuer's official KID and prospectus.
+
+## Project tracking
+
+Documentation and backlog items for this prototype are organized in Confluence (**PRIIPs KID Field Mapping**) and Jira (**PRIIPs KID Validation** Kanban board, with `US-01` to `US-05` in **Done** and `US-06` to `US-07` in **To Do**):
+
+- [Confluence Requirements Page](docs/confluence_requirements.jpg)
+- [Jira Kanban Board](docs/jira_board.png)
 
 ## Next steps
 
