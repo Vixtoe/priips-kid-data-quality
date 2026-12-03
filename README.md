@@ -11,7 +11,7 @@ This project compares two public PRIIPs Key Information Documents (KIDs): an equ
 
 ## Business context
 
-This project explores how pre-contractual retail fund disclosure data is structured and validated under PRIIPs rules (Regulation (EU) No 1286/2014 and Delegated Regulation (EU) 2017/653). It is a portfolio prototype, not a production system.
+This project explores how pre-contractual retail fund disclosure data is structured and validated under PRIIPs rules: Article 8 of Regulation (EU) No 1286/2014 (the KID requirements) and the detailed presentation rules in Delegated Regulation (EU) 2017/653. It is a portfolio prototype, not a production system.
 
 ## Repository structure
 
@@ -64,6 +64,7 @@ Running `dq_check.py` produced **6 total issues**: **5 missing fields**, **0 out
 - The checks validate these two documents, not any KID in general. Field definitions are typed into `dq_check.py`.
 - Normalized values were entered by hand from the raw KID text (for example, `"5 year(s)"` becomes `5`). The script validates the normalized values. It does not parse the raw strings.
 - The bond fund's base currency is flagged as missing because the KID does not state it as a field, even though all of its amounts are in USD.
+- Article 8 of Regulation (EU) No 1286/2014 does not require an SFDR category. The equity KID includes one, so the script checks it, but it is not a mandatory KID field under the regulation.
 - Regulatory rules should be verified against PRIIPs legislation and each issuer's official KID and prospectus.
 
 ## Next steps
