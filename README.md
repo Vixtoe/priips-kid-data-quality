@@ -23,8 +23,8 @@ This project explores how pre-contractual retail fund disclosure data is structu
 - `data_mapping.md`: target schema, transformations, and validation rules (41 fields)
 - `dq_check.py`: `pandas` script for completeness, range and format, and cross-document checks
 - `backlog.md`: user stories with acceptance criteria and status (`Done` or `To Do`)
-- `docs/confluence_requirements.jpg`: screenshot of the published Requirements page in Confluence
-- `docs/jira_board.png`: screenshot of the PRIIPs KID Validation Kanban board in Jira
+- `confluence_requirements.png`: screenshot of the published Requirements page in Confluence
+- `jira_board.png`: screenshot of the PRIIPs KID Validation Kanban board in Jira
 
 ## Approach
 
@@ -45,6 +45,28 @@ The validation script covers:
 - **Fixed-income metrics:** applicable to the bond fund only. Marked not applicable for the equity ETF.
 
 The remaining mapping rows, such as manufacturer details, depositary, and complaints contacts, are documented in `data_mapping.md` but not yet checked by the script.
+
+## Data flow
+
+Each field moves through the same steps, from the source KID to a validation result:
+
+```mermaid
+flowchart LR
+    A[Source KID<br/>raw text] --> B[Field inventory<br/>field_inventory.md]
+    B --> C[Normalization<br/>entered by hand]
+    C --> D[Target schema<br/>data_mapping.md]
+    D --> E[Validation<br/>dq_check.py]
+    E --> F[Issue report<br/>missing / range / format]
+```
+
+| KID section | Source field (raw) | Transformation | Target field | Validation check |
+|---|---|---|---|---|
+| Risk and holding period | "5 year(s)" | Text converted to integer | `recommended_holding_period_years` | Range check |
+| Performance scenarios | Issuer-reported period text | None (kept as stated) | `scenario_historical_period` | Cross-document format check |
+| Fund attributes | Currency not stated as a field | None (value missing) | `base_currency_code` | Completeness check |
+| Governance | Complexity warning (equity ETF) | None (value missing) | `complexity_warning_text` | Completeness check |
+
+**Where lineage is limited:** normalized values are entered by hand rather than parsed from the raw text, so the transformation step is not automated. Parsing raw KID strings is the first item under Next steps.
 
 ## How to run the script
 
