@@ -52,11 +52,11 @@ Each field moves through the same steps, from the source KID to a validation res
 
 ```mermaid
 flowchart LR
-    A[Source KID<br/>raw text] --> B[Field inventory<br/>field_inventory.md]
-    B --> C[Normalization<br/>entered by hand]
-    C --> D[Target schema<br/>data_mapping.md]
-    D --> E[Validation<br/>dq_check.py]
-    E --> F[Issue report<br/>missing / range / format]
+    A["Source KID (raw text)"] --> B["Field inventory (field_inventory.md)"]
+    B --> C["Normalization (entered by hand)"]
+    C --> D["Target schema (data_mapping.md)"]
+    D --> E["Validation (dq_check.py)"]
+    E --> F["Issue report: missing, range, format"]
 ```
 
 | KID section | Source field (raw) | Transformation | Target field | Validation check |
