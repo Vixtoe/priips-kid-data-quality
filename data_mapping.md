@@ -1,4 +1,4 @@
-# 3. Data Mapping Table
+# Data Mapping Table
 
 | Source field | Target field | Transformation needed | Validation rule |
 | :--- | :--- | :--- | :--- |
@@ -11,7 +11,7 @@
 | Manufacturer phone | `manufacturer_phone` | Strip formatting spaces/dashes or standardize international phone string | Must be a non-empty phone string containing digits |
 | Competent authority (KID supervision) | `competent_authority_name` | Normalize entity name and strip parenthetical aliases | Must be a non-empty string |
 | Authorisation jurisdiction | `authorisation_jurisdiction` | Standardize country/EEA jurisdiction labels | Must be a non-empty jurisdiction value |
-| Date of production / KID date | `kid_production_date` | Parse `DD/MM/YYYY` strings into a standard date object (`YYYY-MM-DD`) | Must be a valid date in `DD/MM/YYYY` format (and not a future/invalid calendar date) |
+| Date of production / KID date | `kid_production_date` | Keep as `DD/MM/YYYY` string | Must be a valid calendar date in `DD/MM/YYYY` format |
 | Complexity warning | `complexity_warning_text` | Map absent banner to `NULL` / `"NOT_FOUND"` | Must be a boolean/flag or text string; flag as missing if absent in equity KID |
 | Maturity date / Term | `maturity_status` | Normalize free-text term statements into category (`NO_FIXED_MATURITY` vs. dated) | Must be one of a fixed list of term status values (`NO_FIXED_MATURITY`, `FIXED_MATURITY`, `OTHER`) |
 | NAV termination threshold | `nav_termination_threshold_amount` | Strip currency prefix (`US$`), word `"million"`, and convert to numeric scale | Must be a non-negative number when present; flag if missing in equity KID |
@@ -42,4 +42,4 @@
 | Minimum required holding period | `minimum_holding_period_years` | Parse numeric years or map `"None"` / absent value to `NULL` / flag | Must be a non-negative integer or explicitly flagged as missing/not stated |
 | Complaints contact details | `complaints_contact_info` | Clean whitespace and separate email/phone/address/URL where possible | Must be a non-empty string |
 | Past performance annex URL / Previous performance scenarios annex URL | `regulatory_annex_url` | Trim whitespace and validate URL format | Must be a valid HTTP/HTTPS URL string |
-| Specific fixed-income numerical metrics (duration, YTM, credit rating score) | `fixed_income_metrics` | Flag as missing/not applicable in KID text | Must be numeric when present; flag as missing in both KIDs |
+| Specific fixed-income numerical metrics (duration, YTM, credit rating score) | `fixed_income_metrics` | Mark as not applicable for equity KIDs; flag as missing for bond KIDs when not stated | Must be numeric when present; not applicable for equity funds; flag as missing for bond funds |
