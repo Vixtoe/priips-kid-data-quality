@@ -1,0 +1,484 @@
+{
+  "schema_total_fields": 41,
+  "implemented_fields": 18,
+  "unmapped_fields": 23,
+  "funds_evaluated": [
+    "IE00BF2B0K52",
+    "IE00BF7MPY22"
+  ],
+  "counts": {
+    "pass": 91,
+    "fail": 6,
+    "warning": 2,
+    "unmapped": 46,
+    "total_issues": 8
+  },
+  "by_dimension": {
+    "completeness": {
+      "pass": 30,
+      "fail": 6,
+      "warning": 0,
+      "unmapped": 0
+    },
+    "validity_format": {
+      "pass": 25,
+      "fail": 0,
+      "warning": 2,
+      "unmapped": 0
+    },
+    "mapping_coverage": {
+      "pass": 36,
+      "fail": 0,
+      "warning": 0,
+      "unmapped": 46
+    }
+  },
+  "by_fund": {
+    "IE00BF2B0K52": {
+      "pass": 46,
+      "fail": 3,
+      "warning": 1,
+      "unmapped": 23
+    },
+    "IE00BF7MPY22": {
+      "pass": 45,
+      "fail": 3,
+      "warning": 1,
+      "unmapped": 23
+    }
+  },
+  "findings": [
+    {
+      "fund_id": "IE00BF2B0K52",
+      "field": "complexity_warning_text",
+      "dimension": "completeness",
+      "status": "fail",
+      "issue_type": "missing_field",
+      "detail": "Field 'complexity_warning_text' is missing or null for IE00BF2B0K52."
+    },
+    {
+      "fund_id": "IE00BF2B0K52",
+      "field": "nav_termination_threshold_amount",
+      "dimension": "completeness",
+      "status": "fail",
+      "issue_type": "missing_field",
+      "detail": "Field 'nav_termination_threshold_amount' is missing or null for IE00BF2B0K52."
+    },
+    {
+      "fund_id": "IE00BF2B0K52",
+      "field": "fixed_income_metrics",
+      "dimension": "completeness",
+      "status": "fail",
+      "issue_type": "missing_field",
+      "detail": "Field 'fixed_income_metrics' is missing or null for IE00BF2B0K52."
+    },
+    {
+      "fund_id": "IE00BF2B0K52",
+      "field": "umbrella_fund_name",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'umbrella_fund_name' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF2B0K52",
+      "field": "umbrella_registration_number",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'umbrella_registration_number' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF2B0K52",
+      "field": "legal_structure_type",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'legal_structure_type' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF2B0K52",
+      "field": "maturity_status",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'maturity_status' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF2B0K52",
+      "field": "management_company_name",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'management_company_name' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF2B0K52",
+      "field": "manufacturer_website_url",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'manufacturer_website_url' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF2B0K52",
+      "field": "manufacturer_phone",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'manufacturer_phone' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF2B0K52",
+      "field": "competent_authority_name",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'competent_authority_name' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF2B0K52",
+      "field": "authorisation_jurisdiction",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'authorisation_jurisdiction' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF2B0K52",
+      "field": "investment_objective_text",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'investment_objective_text' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF2B0K52",
+      "field": "investment_policy_summary",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'investment_policy_summary' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF2B0K52",
+      "field": "management_approach",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'management_approach' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF2B0K52",
+      "field": "benchmark_name",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'benchmark_name' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF2B0K52",
+      "field": "income_distribution_policy",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'income_distribution_policy' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF2B0K52",
+      "field": "dealing_frequency_summary",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'dealing_frequency_summary' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF2B0K52",
+      "field": "target_retail_investor_profile",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'target_retail_investor_profile' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF2B0K52",
+      "field": "product_availability_summary",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'product_availability_summary' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF2B0K52",
+      "field": "depositary_name",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'depositary_name' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF2B0K52",
+      "field": "capital_protection_status",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'capital_protection_status' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF2B0K52",
+      "field": "additional_material_risks",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'additional_material_risks' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF2B0K52",
+      "field": "compensation_scheme_status",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'compensation_scheme_status' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF2B0K52",
+      "field": "minimum_holding_period_years",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'minimum_holding_period_years' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF2B0K52",
+      "field": "complaints_contact_info",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'complaints_contact_info' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF7MPY22",
+      "field": "sfdr_classification",
+      "dimension": "completeness",
+      "status": "fail",
+      "issue_type": "missing_field",
+      "detail": "Field 'sfdr_classification' is missing or null for IE00BF7MPY22."
+    },
+    {
+      "fund_id": "IE00BF7MPY22",
+      "field": "base_currency_code",
+      "dimension": "completeness",
+      "status": "fail",
+      "issue_type": "missing_field",
+      "detail": "Field 'base_currency_code' is missing or null for IE00BF7MPY22."
+    },
+    {
+      "fund_id": "IE00BF7MPY22",
+      "field": "fixed_income_metrics",
+      "dimension": "completeness",
+      "status": "fail",
+      "issue_type": "missing_field",
+      "detail": "Field 'fixed_income_metrics' is missing or null for IE00BF7MPY22."
+    },
+    {
+      "fund_id": "IE00BF7MPY22",
+      "field": "umbrella_fund_name",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'umbrella_fund_name' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF7MPY22",
+      "field": "umbrella_registration_number",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'umbrella_registration_number' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF7MPY22",
+      "field": "legal_structure_type",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'legal_structure_type' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF7MPY22",
+      "field": "maturity_status",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'maturity_status' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF7MPY22",
+      "field": "management_company_name",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'management_company_name' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF7MPY22",
+      "field": "manufacturer_website_url",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'manufacturer_website_url' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF7MPY22",
+      "field": "manufacturer_phone",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'manufacturer_phone' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF7MPY22",
+      "field": "competent_authority_name",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'competent_authority_name' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF7MPY22",
+      "field": "authorisation_jurisdiction",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'authorisation_jurisdiction' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF7MPY22",
+      "field": "investment_objective_text",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'investment_objective_text' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF7MPY22",
+      "field": "investment_policy_summary",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'investment_policy_summary' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF7MPY22",
+      "field": "management_approach",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'management_approach' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF7MPY22",
+      "field": "benchmark_name",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'benchmark_name' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF7MPY22",
+      "field": "income_distribution_policy",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'income_distribution_policy' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF7MPY22",
+      "field": "dealing_frequency_summary",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'dealing_frequency_summary' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF7MPY22",
+      "field": "target_retail_investor_profile",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'target_retail_investor_profile' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF7MPY22",
+      "field": "product_availability_summary",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'product_availability_summary' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF7MPY22",
+      "field": "depositary_name",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'depositary_name' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF7MPY22",
+      "field": "capital_protection_status",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'capital_protection_status' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF7MPY22",
+      "field": "additional_material_risks",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'additional_material_risks' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF7MPY22",
+      "field": "compensation_scheme_status",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'compensation_scheme_status' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF7MPY22",
+      "field": "minimum_holding_period_years",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'minimum_holding_period_years' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF7MPY22",
+      "field": "complaints_contact_info",
+      "dimension": "mapping_coverage",
+      "status": "unmapped",
+      "issue_type": "unmapped_field",
+      "detail": "Field 'complaints_contact_info' is in target schema dictionary but not yet mapped/checked."
+    },
+    {
+      "fund_id": "IE00BF2B0K52",
+      "field": "scenario_historical_period",
+      "dimension": "validity_format",
+      "status": "warning",
+      "issue_type": "inconsistent_format",
+      "detail": "Cross-KID format mismatch on scenario_historical_period: patterns observed across funds = {'IE00BF2B0K52': 'MONTH_YEAR_RANGE', 'IE00BF7MPY22': 'YEAR_RANGE'} (this fund = MONTH_YEAR_RANGE)."
+    },
+    {
+      "fund_id": "IE00BF7MPY22",
+      "field": "scenario_historical_period",
+      "dimension": "validity_format",
+      "status": "warning",
+      "issue_type": "inconsistent_format",
+      "detail": "Cross-KID format mismatch on scenario_historical_period: patterns observed across funds = {'IE00BF2B0K52': 'MONTH_YEAR_RANGE', 'IE00BF7MPY22': 'YEAR_RANGE'} (this fund = YEAR_RANGE)."
+    }
+  ]
+}
