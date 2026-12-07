@@ -1,570 +1,420 @@
+from __future__ import annotations
+
+import argparse
+import csv
+import json
 import re
 from datetime import datetime
-import pandas as pd
+from pathlib import Path
+from typing import Any
+
+ALL_41_FIELDS: list[str] = [
+    # 18 implemented / actively checked fields
+    "product_name",
+    "share_class_name",
+    "isin",
+    "kid_production_date",
+    "complexity_warning_text",
+    "nav_termination_threshold_amount",
+    "sfdr_classification",
+    "base_currency_code",
+    "sri_score",
+    "recommended_holding_period_years",
+    "example_investment_amount",
+    "scenario_annual_return_pct",
+    "scenario_historical_period",
+    "total_costs_amount",
+    "reduction_in_yield_pct",
+    "ongoing_management_cost_pct",
+    "transaction_cost_pct",
+    "fixed_income_metrics",
+    # 23 unmapped / pending schema fields
+    "umbrella_fund_name",
+    "umbrella_registration_number",
+    "legal_structure_type",
+    "maturity_status",
+    "management_company_name",
+    "manufacturer_website_url",
+    "manufacturer_phone",
+    "competent_authority_name",
+    "authorisation_jurisdiction",
+    "investment_objective_text",
+    "investment_policy_summary",
+    "management_approach",
+    "benchmark_name",
+    "income_distribution_policy",
+    "dealing_frequency_summary",
+    "target_retail_investor_profile",
+    "product_availability_summary",
+    "depositary_name",
+    "capital_protection_status",
+    "additional_material_risks",
+    "compensation_scheme_status",
+    "minimum_holding_period_years",
+    "complaints_contact_info",
+]
+
+IMPLEMENTED_18_FIELDS: list[str] = ALL_41_FIELDS[:18]
+UNMAPPED_23_FIELDS: list[str] = ALL_41_FIELDS[18:]
+
+DEFAULT_RECORDS: list[dict[str, Any]] = [
+    {
+        "fund_id": "IE00BF2B0K52",
+        "asset_class": "equity_etf",
+        "product_name": "Franklin EM Multi-Factor Equity UCITS ETF",
+        "share_class_name": "Class SINGLCLASS",
+        "isin": "IE00BF2B0K52",
+        "kid_production_date": "06/10/2025",
+        "complexity_warning_text": None,
+        "nav_termination_threshold_amount": None,
+        "sfdr_classification": "Article 6",
+        "base_currency_code": "USD",
+        "sri_score": 4,
+        "recommended_holding_period_years": 5,
+        "example_investment_amount": 10000.0,
+        "scenario_annual_return_pct": -45.70,
+        "scenario_historical_period": "October 2017 - October 2022",
+        "total_costs_amount": 53.0,
+        "reduction_in_yield_pct": 0.5,
+        "ongoing_management_cost_pct": 0.30,
+        "transaction_cost_pct": 0.23,
+        "fixed_income_metrics": None,
+    },
+    {
+        "fund_id": "IE00BF7MPY22",
+        "asset_class": "fixed_income_bond",
+        "product_name": "Vanguard Global Credit Bond Fund",
+        "share_class_name": "Institutional Plus USD Hedged Accumulation Shares",
+        "isin": "IE00BF7MPY22",
+        "kid_production_date": "29/09/2026",
+        "complexity_warning_text": (
+            "You are about to purchase a Fund that is not simple and may be difficult to understand."
+        ),
+        "nav_termination_threshold_amount": 100_000_000.0,
+        "sfdr_classification": None,
+        "base_currency_code": None,
+        "sri_score": 3,
+        "recommended_holding_period_years": 3,
+        "example_investment_amount": 10000.0,
+        "scenario_annual_return_pct": -19.70,
+        "scenario_historical_period": "2020 - 2023",
+        "total_costs_amount": 41.0,
+        "reduction_in_yield_pct": 0.4,
+        "ongoing_management_cost_pct": 0.20,
+        "transaction_cost_pct": 0.21,
+        "fixed_income_metrics": None,
+    },
+]
 
 
-def build_kid_records() -> list[dict]:
-    """Build KID field records strictly from the two provided KID documents."""
-    records = [
-        # --- Equity KID: Franklin EM Multi-Factor Equity UCITS ETF (IE00BF2B0K52) ---
-        {
-            "fund_id": "IE00BF2B0K52",
-            "fund_type": "equity",
-            "target_field": "product_name",
-            "source_field": "Product name",
-            "raw_value": "Franklin EM Multi-Factor Equity UCITS ETF",
-            "normalized_value": "Franklin EM Multi-Factor Equity UCITS ETF",
-            "data_type": "text",
-            "format_pattern": "string",
-            "is_missing_in_doc": False,
-        },
-        {
-            "fund_id": "IE00BF2B0K52",
-            "fund_type": "equity",
-            "target_field": "share_class_name",
-            "source_field": "Share class",
-            "raw_value": "Class SINGLCLASS",
-            "normalized_value": "Class SINGLCLASS",
-            "data_type": "text",
-            "format_pattern": "string",
-            "is_missing_in_doc": False,
-        },
-        {
-            "fund_id": "IE00BF2B0K52",
-            "fund_type": "equity",
-            "target_field": "isin",
-            "source_field": "ISIN",
-            "raw_value": "IE00BF2B0K52",
-            "normalized_value": "IE00BF2B0K52",
-            "data_type": "text",
-            "format_pattern": "isin_12",
-            "is_missing_in_doc": False,
-        },
-        {
-            "fund_id": "IE00BF2B0K52",
-            "fund_type": "equity",
-            "target_field": "kid_production_date",
-            "source_field": "Date of Production of the KID",
-            "raw_value": "06/10/2025",
-            "normalized_value": "06/10/2025",
-            "data_type": "date",
-            "format_pattern": "DD/MM/YYYY",
-            "is_missing_in_doc": False,
-        },
-        {
-            "fund_id": "IE00BF2B0K52",
-            "fund_type": "equity",
-            "target_field": "complexity_warning_text",
-            "source_field": "Complexity warning",
-            "raw_value": None,
-            "normalized_value": None,
-            "data_type": "text",
-            "format_pattern": "string",
-            "is_missing_in_doc": True,
-        },
-        {
-            "fund_id": "IE00BF2B0K52",
-            "fund_type": "equity",
-            "target_field": "nav_termination_threshold_amount",
-            "source_field": "NAV termination threshold",
-            "raw_value": None,
-            "normalized_value": None,
-            "data_type": "number",
-            "format_pattern": "numeric",
-            "is_missing_in_doc": True,
-        },
-        {
-            "fund_id": "IE00BF2B0K52",
-            "fund_type": "equity",
-            "target_field": "sfdr_classification",
-            "source_field": "SFDR category",
-            "raw_value": "Article 6",
-            "normalized_value": "Article 6",
-            "data_type": "category",
-            "format_pattern": "sfdr_category",
-            "is_missing_in_doc": False,
-        },
-        {
-            "fund_id": "IE00BF2B0K52",
-            "fund_type": "equity",
-            "target_field": "base_currency_code",
-            "source_field": "Base currency",
-            "raw_value": "US dollar (USD)",
-            "normalized_value": "USD",
-            "data_type": "category",
-            "format_pattern": "iso_currency_3",
-            "is_missing_in_doc": False,
-        },
-        {
-            "fund_id": "IE00BF2B0K52",
-            "fund_type": "equity",
-            "target_field": "sri_score",
-            "source_field": "Summary Risk Indicator (SRI)",
-            "raw_value": "4 out of 7",
-            "normalized_value": 4,
-            "data_type": "number",
-            "format_pattern": "int_1_to_7",
-            "is_missing_in_doc": False,
-        },
-        {
-            "fund_id": "IE00BF2B0K52",
-            "fund_type": "equity",
-            "target_field": "recommended_holding_period_years",
-            "source_field": "Recommended holding period",
-            "raw_value": "5 year(s)",
-            "normalized_value": 5,
-            "data_type": "number",
-            "format_pattern": "positive_int",
-            "is_missing_in_doc": False,
-        },
-        {
-            "fund_id": "IE00BF2B0K52",
-            "fund_type": "equity",
-            "target_field": "example_investment_amount",
-            "source_field": "Example Investment",
-            "raw_value": "10 000 USD",
-            "normalized_value": 10000.0,
-            "data_type": "number",
-            "format_pattern": "positive_number",
-            "is_missing_in_doc": False,
-        },
-        {
-            "fund_id": "IE00BF2B0K52",
-            "fund_type": "equity",
-            "target_field": "scenario_annual_return_pct",
-            "source_field": "Stress scenario - 1 year average return",
-            "raw_value": "-45.70%",
-            "normalized_value": -45.70,
-            "data_type": "percentage",
-            "format_pattern": "pct_bounds_-100_to_500",
-            "is_missing_in_doc": False,
-        },
-        {
-            "fund_id": "IE00BF2B0K52",
-            "fund_type": "equity",
-            "target_field": "scenario_historical_period",
-            "source_field": "Unfavourable scenario period",
-            "raw_value": "October 2017 - October 2022",
-            "normalized_value": "October 2017 - October 2022",
-            "data_type": "date",
-            "format_pattern": "Month YYYY - Month YYYY",
-            "is_missing_in_doc": False,
-        },
-        {
-            "fund_id": "IE00BF2B0K52",
-            "fund_type": "equity",
-            "target_field": "total_costs_amount",
-            "source_field": "Total costs - exit after 1 year",
-            "raw_value": "53 USD",
-            "normalized_value": 53.0,
-            "data_type": "number",
-            "format_pattern": "non_neg_number",
-            "is_missing_in_doc": False,
-        },
-        {
-            "fund_id": "IE00BF2B0K52",
-            "fund_type": "equity",
-            "target_field": "reduction_in_yield_pct",
-            "source_field": "Annual cost impact - exit after 1 year",
-            "raw_value": "0.5%",
-            "normalized_value": 0.5,
-            "data_type": "percentage",
-            "format_pattern": "pct_0_to_100",
-            "is_missing_in_doc": False,
-        },
-        {
-            "fund_id": "IE00BF2B0K52",
-            "fund_type": "equity",
-            "target_field": "ongoing_management_cost_pct",
-            "source_field": "Management fees and other administrative or operating costs",
-            "raw_value": "0.30%",
-            "normalized_value": 0.30,
-            "data_type": "percentage",
-            "format_pattern": "pct_0_to_100",
-            "is_missing_in_doc": False,
-        },
-        {
-            "fund_id": "IE00BF2B0K52",
-            "fund_type": "equity",
-            "target_field": "transaction_cost_pct",
-            "source_field": "Transaction costs",
-            "raw_value": "0.23%",
-            "normalized_value": 0.23,
-            "data_type": "percentage",
-            "format_pattern": "pct_0_to_100",
-            "is_missing_in_doc": False,
-        },
-        {
-            # Not applicable to equity funds: marked NOT_APPLICABLE, not missing.
-            "fund_id": "IE00BF2B0K52",
-            "fund_type": "equity",
-            "target_field": "fixed_income_metrics",
-            "source_field": "Fixed-income numerical metrics (duration, YTM, credit score)",
-            "raw_value": None,
-            "normalized_value": "NOT_APPLICABLE",
-            "data_type": "number",
-            "format_pattern": "numeric",
-            "is_missing_in_doc": False,
-        },
-        # --- Bond KID: Vanguard Global Credit Bond Fund (IE00BF7MPY22) ---
-        {
-            "fund_id": "IE00BF7MPY22",
-            "fund_type": "bond",
-            "target_field": "product_name",
-            "source_field": "Product / Fund name",
-            "raw_value": "Vanguard Global Credit Bond Fund",
-            "normalized_value": "Vanguard Global Credit Bond Fund",
-            "data_type": "text",
-            "format_pattern": "string",
-            "is_missing_in_doc": False,
-        },
-        {
-            "fund_id": "IE00BF7MPY22",
-            "fund_type": "bond",
-            "target_field": "share_class_name",
-            "source_field": "Share class",
-            "raw_value": "Institutional Plus USD Hedged Accumulation Shares",
-            "normalized_value": "Institutional Plus USD Hedged Accumulation Shares",
-            "data_type": "text",
-            "format_pattern": "string",
-            "is_missing_in_doc": False,
-        },
-        {
-            "fund_id": "IE00BF7MPY22",
-            "fund_type": "bond",
-            "target_field": "isin",
-            "source_field": "ISIN",
-            "raw_value": "IE00BF7MPY22",
-            "normalized_value": "IE00BF7MPY22",
-            "data_type": "text",
-            "format_pattern": "isin_12",
-            "is_missing_in_doc": False,
-        },
-        {
-            "fund_id": "IE00BF7MPY22",
-            "fund_type": "bond",
-            "target_field": "kid_production_date",
-            "source_field": "Date of KID",
-            "raw_value": "29/09/2026",
-            "normalized_value": "29/09/2026",
-            "data_type": "date",
-            "format_pattern": "DD/MM/YYYY",
-            "is_missing_in_doc": False,
-        },
-        {
-            "fund_id": "IE00BF7MPY22",
-            "fund_type": "bond",
-            "target_field": "complexity_warning_text",
-            "source_field": "Complexity warning",
-            "raw_value": "You are about to purchase a Fund that is not simple and may be difficult to understand.",
-            "normalized_value": "You are about to purchase a Fund that is not simple and may be difficult to understand.",
-            "data_type": "text",
-            "format_pattern": "string",
-            "is_missing_in_doc": False,
-        },
-        {
-            "fund_id": "IE00BF7MPY22",
-            "fund_type": "bond",
-            "target_field": "nav_termination_threshold_amount",
-            "source_field": "NAV termination threshold",
-            "raw_value": "US$100 million",
-            "normalized_value": 100_000_000.0,
-            "data_type": "number",
-            "format_pattern": "numeric",
-            "is_missing_in_doc": False,
-        },
-        {
-            "fund_id": "IE00BF7MPY22",
-            "fund_type": "bond",
-            "target_field": "sfdr_classification",
-            "source_field": "SFDR category",
-            "raw_value": None,
-            "normalized_value": None,
-            "data_type": "category",
-            "format_pattern": "sfdr_category",
-            "is_missing_in_doc": True,
-        },
-        {
-            "fund_id": "IE00BF7MPY22",
-            "fund_type": "bond",
-            "target_field": "base_currency_code",
-            "source_field": "Base currency",
-            "raw_value": None,
-            "normalized_value": None,
-            "data_type": "category",
-            "format_pattern": "iso_currency_3",
-            "is_missing_in_doc": True,
-        },
-        {
-            "fund_id": "IE00BF7MPY22",
-            "fund_type": "bond",
-            "target_field": "sri_score",
-            "source_field": "Summary Risk Indicator (SRI)",
-            "raw_value": "3 out of 7",
-            "normalized_value": 3,
-            "data_type": "number",
-            "format_pattern": "int_1_to_7",
-            "is_missing_in_doc": False,
-        },
-        {
-            "fund_id": "IE00BF7MPY22",
-            "fund_type": "bond",
-            "target_field": "recommended_holding_period_years",
-            "source_field": "Recommended holding period",
-            "raw_value": "3 years",
-            "normalized_value": 3,
-            "data_type": "number",
-            "format_pattern": "positive_int",
-            "is_missing_in_doc": False,
-        },
-        {
-            "fund_id": "IE00BF7MPY22",
-            "fund_type": "bond",
-            "target_field": "example_investment_amount",
-            "source_field": "Example Investment",
-            "raw_value": "USD 10,000",
-            "normalized_value": 10000.0,
-            "data_type": "number",
-            "format_pattern": "positive_number",
-            "is_missing_in_doc": False,
-        },
-        {
-            "fund_id": "IE00BF7MPY22",
-            "fund_type": "bond",
-            "target_field": "scenario_annual_return_pct",
-            "source_field": "Stress scenario - 1 year average return",
-            "raw_value": "-19.70%",
-            "normalized_value": -19.70,
-            "data_type": "percentage",
-            "format_pattern": "pct_bounds_-100_to_500",
-            "is_missing_in_doc": False,
-        },
-        {
-            "fund_id": "IE00BF7MPY22",
-            "fund_type": "bond",
-            "target_field": "scenario_historical_period",
-            "source_field": "Unfavourable scenario period",
-            "raw_value": "2020 - 2023",
-            "normalized_value": "2020 - 2023",
-            "data_type": "date",
-            "format_pattern": "YYYY - YYYY",
-            "is_missing_in_doc": False,
-        },
-        {
-            "fund_id": "IE00BF7MPY22",
-            "fund_type": "bond",
-            "target_field": "total_costs_amount",
-            "source_field": "Total costs - exit after 1 year",
-            "raw_value": "USD 41",
-            "normalized_value": 41.0,
-            "data_type": "number",
-            "format_pattern": "non_neg_number",
-            "is_missing_in_doc": False,
-        },
-        {
-            "fund_id": "IE00BF7MPY22",
-            "fund_type": "bond",
-            "target_field": "reduction_in_yield_pct",
-            "source_field": "Annual cost impact - exit after 1 year",
-            "raw_value": "0.4%",
-            "normalized_value": 0.4,
-            "data_type": "percentage",
-            "format_pattern": "pct_0_to_100",
-            "is_missing_in_doc": False,
-        },
-        {
-            "fund_id": "IE00BF7MPY22",
-            "fund_type": "bond",
-            "target_field": "ongoing_management_cost_pct",
-            "source_field": "Management fees and other administrative or operating costs",
-            "raw_value": "0.20%",
-            "normalized_value": 0.20,
-            "data_type": "percentage",
-            "format_pattern": "pct_0_to_100",
-            "is_missing_in_doc": False,
-        },
-        {
-            "fund_id": "IE00BF7MPY22",
-            "fund_type": "bond",
-            "target_field": "transaction_cost_pct",
-            "source_field": "Transaction costs",
-            "raw_value": "0.21%",
-            "normalized_value": 0.21,
-            "data_type": "percentage",
-            "format_pattern": "pct_0_to_100",
-            "is_missing_in_doc": False,
-        },
-        {
-            "fund_id": "IE00BF7MPY22",
-            "fund_type": "bond",
-            "target_field": "fixed_income_metrics",
-            "source_field": "Fixed-income numerical metrics (duration, YTM, credit score)",
-            "raw_value": None,
-            "normalized_value": None,
-            "data_type": "number",
-            "format_pattern": "numeric",
-            "is_missing_in_doc": True,
-        },
-    ]
-    return records
+def is_missing(value: Any) -> bool:
+    if value is None:
+        return True
+    if isinstance(value, str) and value.strip() == "":
+        return True
+    return False
 
 
-def is_valid_dd_mm_yyyy(val: object) -> bool:
-    if not isinstance(val, str):
-        return False
-    if not re.fullmatch(r"\d{2}/\d{2}/\d{4}", val.strip()):
+def valid_ddmmyyyy(date_str: Any) -> bool:
+    if not isinstance(date_str, str):
         return False
     try:
-        datetime.strptime(val.strip(), "%d/%m/%Y")
+        datetime.strptime(date_str.strip(), "%d/%m/%Y")
         return True
     except ValueError:
         return False
 
 
-def validate_row(row: pd.Series) -> list[tuple[str, str]]:
-    """Return list of (issue_type, detail) for a single KID field row."""
-    issues: list[tuple[str, str]] = []
-    target = row["target_field"]
-    val = row["normalized_value"]
-    raw = row["raw_value"]
-
-    # 0. Not-applicable fields are neither valid nor missing; skip them.
-    if val == "NOT_APPLICABLE":
-        return issues
-
-    # 1. Missing field check
-    if (
-        bool(row["is_missing_in_doc"])
-        or val is None
-        or (isinstance(val, float) and pd.isna(val))
-        or str(val).strip() == ""
-    ):
-        issues.append(("missing_field", f"Field '{target}' is missing or not found in KID."))
-        return issues
-
-    # 2. Rule-specific validation & out-of-range checks
-    if target in ("product_name", "share_class_name", "complexity_warning_text"):
-        if not isinstance(val, str) or len(val.strip()) == 0:
-            issues.append(("out_of_range", f"'{target}' must be a non-empty string."))
-
-    elif target == "isin":
-        if not isinstance(val, str) or not re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}[0-9]", val.strip()):
-            issues.append(("out_of_range", f"ISIN '{val}' fails 12-character ISO 6166 structure check."))
-
-    elif target == "kid_production_date":
-        if not is_valid_dd_mm_yyyy(val):
-            issues.append(("out_of_range", f"Date '{val}' is not a valid DD/MM/YYYY calendar date."))
-
-    elif target == "sfdr_classification":
-        allowed_sfdr = {"Article 6", "Article 8", "Article 9"}
-        if val not in allowed_sfdr:
-            issues.append(("out_of_range", f"SFDR value '{val}' not in allowed set {sorted(allowed_sfdr)}."))
-
-    elif target == "base_currency_code":
-        if not isinstance(val, str) or not re.fullmatch(r"[A-Z]{3}", val.strip()):
-            issues.append(("out_of_range", f"Currency code '{val}' must be a 3-letter uppercase ISO code."))
-
-    elif target == "sri_score":
-        if not isinstance(val, int) or isinstance(val, bool) or not (1 <= val <= 7):
-            issues.append(("out_of_range", f"SRI score '{val}' must be an integer between 1 and 7 inclusive."))
-
-    elif target in ("recommended_holding_period_years",):
-        if not isinstance(val, int) or isinstance(val, bool) or val <= 0:
-            issues.append(("out_of_range", f"Holding period '{val}' must be a positive integer (> 0)."))
-
-    elif target in ("example_investment_amount",):
-        if not isinstance(val, (int, float)) or val <= 0:
-            issues.append(("out_of_range", f"Amount '{val}' must be positive (> 0)."))
-
-    elif target in ("nav_termination_threshold_amount", "total_costs_amount"):
-        if not isinstance(val, (int, float)) or val < 0:
-            issues.append(("out_of_range", f"Amount '{val}' must be non-negative (>= 0)."))
-
-    elif target == "scenario_annual_return_pct":
-        if not isinstance(val, (int, float)) or not (-100.0 <= float(val) <= 500.0):
-            issues.append(("out_of_range", f"Return percentage '{val}%' outside expected bounds [-100, 500]."))
-
-    elif target in ("reduction_in_yield_pct", "ongoing_management_cost_pct", "transaction_cost_pct"):
-        if not isinstance(val, (int, float)) or not (0.0 <= float(val) <= 100.0):
-            issues.append(("out_of_range", f"Percentage '{val}%' must be between 0 and 100."))
-
-    elif target == "scenario_historical_period":
-        if not isinstance(val, str) or len(val.strip()) == 0:
-            issues.append(("out_of_range", f"Scenario period '{raw}' must be a non-empty period string."))
-
-    return issues
+def scenario_pattern(period_str: Any) -> str:
+    if not isinstance(period_str, str) or not period_str.strip():
+        return "MISSING"
+    s = period_str.strip()
+    if re.fullmatch(r"[A-Za-z]+\s+\d{4}\s*-\s*[A-Za-z]+\s+\d{4}", s):
+        return "MONTH_YEAR_RANGE"
+    if re.fullmatch(r"\d{4}\s*-\s*\d{4}", s):
+        return "YEAR_RANGE"
+    return "OTHER"
 
 
-def check_cross_document_inconsistencies(df: pd.DataFrame) -> list[dict]:
-    """Flag inconsistent formats or representations across the two KIDs."""
-    cross_issues: list[dict] = []
+def run_governance_checks(records: list[dict[str, Any]]) -> dict[str, Any]:
+    findings: list[dict[str, Any]] = []
+    pass_count = 0
+    fail_count = 0
+    warning_count = 0
+    unmapped_count = 0
 
-    for target_field, group in df.groupby("target_field"):
-        patterns = group["format_pattern"].dropna().unique().tolist()
-        if len(patterns) > 1:
-            details_by_fund = "; ".join(
-                f"{r['fund_id']} (raw='{r['raw_value']}', pattern='{r['format_pattern']}')"
-                for _, r in group.iterrows()
-            )
-            cross_issues.append(
+    dim_counts: dict[str, dict[str, int]] = {
+        "completeness": {"pass": 0, "fail": 0, "warning": 0, "unmapped": 0},
+        "validity_format": {"pass": 0, "fail": 0, "warning": 0, "unmapped": 0},
+        "mapping_coverage": {"pass": 0, "fail": 0, "warning": 0, "unmapped": 0},
+    }
+    fund_counts: dict[str, dict[str, int]] = {}
+
+    def record_outcome(
+        fund_id: str,
+        field: str,
+        dimension: str,
+        status: str,
+        issue_type: str,
+        detail: str,
+    ) -> None:
+        nonlocal pass_count, fail_count, warning_count, unmapped_count
+        fund_counts.setdefault(fund_id, {"pass": 0, "fail": 0, "warning": 0, "unmapped": 0})
+
+        if status == "pass":
+            pass_count += 1
+        elif status == "fail":
+            fail_count += 1
+        elif status == "warning":
+            warning_count += 1
+        elif status == "unmapped":
+            unmapped_count += 1
+
+        dim_counts[dimension][status] += 1
+        fund_counts[fund_id][status] += 1
+
+        if status != "pass":
+            findings.append(
                 {
-                    "fund_id": "BOTH",
-                    "fund_type": "equity_vs_bond",
-                    "target_field": target_field,
-                    "raw_value": " | ".join(str(x) for x in group["raw_value"].tolist()),
-                    "issue_type": "inconsistent_format",
-                    "detail": f"Different raw/period format between KIDs: {details_by_fund}",
-                }
-            )
-
-    return cross_issues
-
-
-def run_quality_checks(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
-    issue_rows: list[dict] = []
-
-    for _, row in df.iterrows():
-        for issue_type, detail in validate_row(row):
-            issue_rows.append(
-                {
-                    "fund_id": row["fund_id"],
-                    "fund_type": row["fund_type"],
-                    "target_field": row["target_field"],
-                    "raw_value": row["raw_value"],
+                    "fund_id": fund_id,
+                    "field": field,
+                    "dimension": dimension,
+                    "status": status,
                     "issue_type": issue_type,
                     "detail": detail,
                 }
             )
 
-    issue_rows.extend(check_cross_document_inconsistencies(df))
+    for rec in records:
+        fund_id = str(rec.get("fund_id", "UNKNOWN"))
 
-    issues_df = pd.DataFrame(
-        issue_rows,
-        columns=["fund_id", "fund_type", "target_field", "raw_value", "issue_type", "detail"],
-    )
+        for field in IMPLEMENTED_18_FIELDS:
+            val = rec.get(field)
+            if is_missing(val):
+                record_outcome(
+                    fund_id=fund_id,
+                    field=field,
+                    dimension="completeness",
+                    status="fail",
+                    issue_type="missing_field",
+                    detail=f"Field '{field}' is missing or null for {fund_id}.",
+                )
+            else:
+                record_outcome(
+                    fund_id=fund_id,
+                    field=field,
+                    dimension="completeness",
+                    status="pass",
+                    issue_type="none",
+                    detail=f"Field '{field}' is populated.",
+                )
 
-    all_types = ["missing_field", "out_of_range", "inconsistent_format"]
-    counts = issues_df["issue_type"].value_counts().to_dict() if not issues_df.empty else {}
-    summary_df = pd.DataFrame(
-        [{"issue_type": t, "issue_count": int(counts.get(t, 0))} for t in all_types]
-    )
-    return summary_df, issues_df
+                if field == "isin":
+                    ok = isinstance(val, str) and bool(re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}[0-9]", val.strip()))
+                    record_outcome(
+                        fund_id, field, "validity_format",
+                        "pass" if ok else "fail",
+                        "none" if ok else "invalid_format",
+                        f"ISIN '{val}' {'matches' if ok else 'fails'} ISO 6166 pattern.",
+                    )
+                elif field == "kid_production_date":
+                    ok = valid_ddmmyyyy(val)
+                    record_outcome(
+                        fund_id, field, "validity_format",
+                        "pass" if ok else "fail",
+                        "none" if ok else "invalid_date",
+                        f"Date '{val}' {'is a valid' if ok else 'is not a valid'} DD/MM/YYYY date.",
+                    )
+                elif field == "sfdr_classification":
+                    ok = val in {"Article 6", "Article 8", "Article 9"}
+                    record_outcome(
+                        fund_id, field, "validity_format",
+                        "pass" if ok else "fail",
+                        "none" if ok else "invalid_category",
+                        f"SFDR value '{val}' {'is allowed' if ok else 'is outside allowed SFDR set'}.",
+                    )
+                elif field == "base_currency_code":
+                    ok = isinstance(val, str) and bool(re.fullmatch(r"[A-Z]{3}", val.strip()))
+                    record_outcome(
+                        fund_id, field, "validity_format",
+                        "pass" if ok else "fail",
+                        "none" if ok else "invalid_currency_code",
+                        f"Currency '{val}' {'is a 3-letter code' if ok else 'fails 3-letter ISO code check'}.",
+                    )
+                elif field == "sri_score":
+                    ok = isinstance(val, int) and not isinstance(val, bool) and 1 <= val <= 7
+                    record_outcome(
+                        fund_id, field, "validity_format",
+                        "pass" if ok else "fail",
+                        "none" if ok else "out_of_range",
+                        f"SRI score {val} {'is within 1..7' if ok else 'is outside 1..7'}.",
+                    )
+                elif field == "recommended_holding_period_years":
+                    ok = isinstance(val, int) and not isinstance(val, bool) and val > 0
+                    record_outcome(
+                        fund_id, field, "validity_format",
+                        "pass" if ok else "fail",
+                        "none" if ok else "out_of_range",
+                        f"RHP {val} {'is positive' if ok else 'must be > 0'}.",
+                    )
+                elif field in {"example_investment_amount", "total_costs_amount", "nav_termination_threshold_amount"}:
+                    ok = isinstance(val, (int, float)) and not isinstance(val, bool) and float(val) >= 0.0
+                    record_outcome(
+                        fund_id, field, "validity_format",
+                        "pass" if ok else "fail",
+                        "none" if ok else "out_of_range",
+                        f"Numeric amount {val} {'is >= 0' if ok else 'is negative or non-numeric'}.",
+                    )
+                elif field == "scenario_annual_return_pct":
+                    ok = isinstance(val, (int, float)) and not isinstance(val, bool) and -100.0 <= float(val) <= 500.0
+                    record_outcome(
+                        fund_id, field, "validity_format",
+                        "pass" if ok else "fail",
+                        "none" if ok else "out_of_range",
+                        f"Return pct {val} {'is within [-100, 500]' if ok else 'is out of range'}.",
+                    )
+                elif field in {"reduction_in_yield_pct", "ongoing_management_cost_pct", "transaction_cost_pct"}:
+                    ok = isinstance(val, (int, float)) and not isinstance(val, bool) and 0.0 <= float(val) <= 100.0
+                    record_outcome(
+                        fund_id, field, "validity_format",
+                        "pass" if ok else "fail",
+                        "none" if ok else "out_of_range",
+                        f"Cost pct {val} {'is within [0, 100]' if ok else 'is out of range'}.",
+                    )
+                elif field == "scenario_historical_period":
+                    pat = scenario_pattern(val)
+                    ok = pat in {"MONTH_YEAR_RANGE", "YEAR_RANGE"}
+                    record_outcome(
+                        fund_id, field, "validity_format",
+                        "pass" if ok else "fail",
+                        "none" if ok else "invalid_format",
+                        f"Scenario period '{val}' matched pattern {pat}.",
+                    )
+
+        for field in IMPLEMENTED_18_FIELDS:
+            record_outcome(
+                fund_id, field, "mapping_coverage", "pass", "none",
+                f"Field '{field}' is implemented in target schema check pipeline.",
+            )
+        for field in UNMAPPED_23_FIELDS:
+            record_outcome(
+                fund_id, field, "mapping_coverage", "unmapped", "unmapped_field",
+                f"Field '{field}' is in target schema dictionary but not yet mapped/checked.",
+            )
+
+    patterns_by_fund = {
+        str(r.get("fund_id", "UNKNOWN")): scenario_pattern(r.get("scenario_historical_period"))
+        for r in records
+    }
+    if len(set(patterns_by_fund.values())) > 1:
+        for fid, pat in patterns_by_fund.items():
+            record_outcome(
+                fund_id=fid,
+                field="scenario_historical_period",
+                dimension="validity_format",
+                status="warning",
+                issue_type="inconsistent_format",
+                detail=(
+                    f"Cross-KID format mismatch on scenario_historical_period: "
+                    f"patterns observed across funds = {patterns_by_fund} (this fund = {pat})."
+                ),
+            )
+
+    total_issues = fail_count + warning_count
+    return {
+        "schema_total_fields": len(ALL_41_FIELDS),
+        "implemented_fields": len(IMPLEMENTED_18_FIELDS),
+        "unmapped_fields": len(UNMAPPED_23_FIELDS),
+        "funds_evaluated": [str(r.get("fund_id", "UNKNOWN")) for r in records],
+        "counts": {
+            "pass": pass_count,
+            "fail": fail_count,
+            "warning": warning_count,
+            "unmapped": unmapped_count,
+            "total_issues": total_issues,
+        },
+        "by_dimension": dim_counts,
+        "by_fund": fund_counts,
+        "findings": findings,
+    }
+
+
+def write_outputs(result: dict[str, Any], output_dir: Path) -> None:
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    (output_dir / "dq_summary.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
+
+    with (output_dir / "dq_issues.csv").open("w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(
+            f, fieldnames=["fund_id", "field", "dimension", "status", "issue_type", "detail"]
+        )
+        writer.writeheader()
+        writer.writerows(result["findings"])
+
+    c = result["counts"]
+    lines = [
+        "# PRIIPs KID Data Quality Governance Report",
+        "",
+        f"- **Funds evaluated:** {', '.join(result['funds_evaluated'])}",
+        f"- **Schema coverage:** {result['implemented_fields']} implemented / {result['unmapped_fields']} unmapped ({result['schema_total_fields']} total fields)",
+        f"- **Totals:** {c['pass']} pass | {c['fail']} fail | {c['warning']} warning | {c['unmapped']} unmapped | {c['total_issues']} total issues (fail + warning)",
+        "",
+        "## Counts by Governance Dimension",
+        "",
+        "| Dimension | Pass | Fail | Warning | Unmapped |",
+        "| :--- | :---: | :---: | :---: | :---: |",
+    ]
+    for dim, d in result["by_dimension"].items():
+        lines.append(f"| `{dim}` | {d['pass']} | {d['fail']} | {d['warning']} | {d['unmapped']} |")
+
+    lines.extend([
+        "",
+        "## Counts by Fund",
+        "",
+        "| Fund | Pass | Fail | Warning | Unmapped |",
+        "| :--- | :---: | :---: | :---: | :---: |",
+    ])
+    for fid, fc in result["by_fund"].items():
+        lines.append(f"| `{fid}` | {fc['pass']} | {fc['fail']} | {fc['warning']} | {fc['unmapped']} |")
+
+    lines.extend([
+        "",
+        "## Flagged Items (Fail, Warning, Unmapped)",
+        "",
+        "| Fund | Field | Dimension | Status | Issue Type | Detail |",
+        "| :--- | :--- | :--- | :--- | :--- | :--- |",
+    ])
+    for item in result["findings"]:
+        lines.append(
+            f"| `{item['fund_id']}` | `{item['field']}` | `{item['dimension']}` | "
+            f"`{item['status']}` | `{item['issue_type']}` | {item['detail']} |"
+        )
+
+    (output_dir / "dq_report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def main() -> None:
-    df = pd.DataFrame(build_kid_records())
-    summary_df, issues_df = run_quality_checks(df)
+    parser = argparse.ArgumentParser(description="Run PRIIPs KID data quality governance checks.")
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=Path("reports"),
+        help="Directory where dq_summary.json, dq_issues.csv, and dq_report.md are written.",
+    )
+    args = parser.parse_args()
 
-    print("=== SUMMARY REPORT: ISSUE COUNTS BY TYPE ===")
-    print(summary_df.to_string(index=False))
-    print(f"\nTotal issues found: {len(issues_df)}\n")
+    result = run_governance_checks(DEFAULT_RECORDS)
+    write_outputs(result, args.output_dir)
 
-    print("=== DETAILED LIST OF ISSUES ===")
-    for idx, issue in issues_df.iterrows():
-        print(
-            f"{idx + 1}. [{issue['issue_type']}] Fund={issue['fund_id']} ({issue['fund_type']}) "
-            f"| Field={issue['target_field']} | Raw={issue['raw_value']} -> {issue['detail']}"
-        )
+    c = result["counts"]
+    print(f"Funds evaluated: {', '.join(result['funds_evaluated'])}")
+    print(
+        f"Summary -> pass: {c['pass']}, fail: {c['fail']}, warning: {c['warning']}, "
+        f"unmapped: {c['unmapped']}, total_issues: {c['total_issues']}"
+    )
+    for dim, d in result["by_dimension"].items():
+        print(f"  [{dim}] pass={d['pass']} fail={d['fail']} warning={d['warning']} unmapped={d['unmapped']}")
+    print(f"Wrote reports to: {args.output_dir.resolve()}")
 
 
 if __name__ == "__main__":
