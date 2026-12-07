@@ -2,8 +2,6 @@
 
 ![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)
 ![pandas](https://img.shields.io/badge/pandas-Data%20Validation-150458?logo=pandas&logoColor=white)
-![Jira](https://img.shields.io/badge/Jira-Kanban%20Backlog-0052CC?logo=jira&logoColor=white)
-![Confluence](https://img.shields.io/badge/Confluence-Documentation-172B4D?logo=confluence&logoColor=white)
 ![Regulation](https://img.shields.io/badge/EU%20PRIIPs-1286%2F2014%20%7C%202017%2F653-003399)
 ![Status](https://img.shields.io/badge/Status-Portfolio%20Prototype-2ea44f)
 
@@ -23,8 +21,6 @@ This project explores how pre-contractual retail fund disclosure data is structu
 - `data_mapping.md`: target schema, transformations, and validation rules (41 fields)
 - `dq_check.py`: `pandas` script for completeness, range and format, and cross-document checks
 - `backlog.md`: user stories with acceptance criteria and status (`Done` or `To Do`)
-- `confluence_requirements.png`: screenshot of the published Requirements page in Confluence
-- `jira_board.png`: screenshot of the PRIIPs KID Validation Kanban board in Jira
 
 ## Approach
 
@@ -45,28 +41,6 @@ The validation script covers:
 - **Fixed-income metrics:** applicable to the bond fund only. Marked not applicable for the equity ETF.
 
 The remaining mapping rows, such as manufacturer details, depositary, and complaints contacts, are documented in `data_mapping.md` but not yet checked by the script.
-
-## Data flow
-
-Each field moves through the same steps, from the source KID to a validation result:
-
-```mermaid
-flowchart LR
-    A["Source KID (raw text)"] --> B["Field inventory (field_inventory.md)"]
-    B --> C["Normalization (entered by hand)"]
-    C --> D["Target schema (data_mapping.md)"]
-    D --> E["Validation (dq_check.py)"]
-    E --> F["Issue report: missing, range, format"]
-```
-
-| KID section | Source field (raw) | Transformation | Target field | Validation check |
-|---|---|---|---|---|
-| Risk and holding period | "5 year(s)" | Text converted to integer | `recommended_holding_period_years` | Range check |
-| Performance scenarios | Issuer-reported period text | None (kept as stated) | `scenario_historical_period` | Cross-document format check |
-| Fund attributes | Currency not stated as a field | None (value missing) | `base_currency_code` | Completeness check |
-| Governance | Complexity warning (equity ETF) | None (value missing) | `complexity_warning_text` | Completeness check |
-
-**Where lineage is limited:** normalized values are entered by hand rather than parsed from the raw text, so the transformation step is not automated. Parsing raw KID strings is the first item under Next steps.
 
 ## How to run the script
 
@@ -92,13 +66,6 @@ Running `dq_check.py` produced **6 total issues**: **5 missing fields**, **0 out
 - The bond fund's base currency is flagged as missing because the KID does not state it as a field, even though all of its amounts are in USD.
 - Article 8 of Regulation (EU) No 1286/2014 does not require an SFDR category. The equity KID includes one, so the script checks it, but it is not a mandatory KID field under the regulation.
 - Regulatory rules should be verified against PRIIPs legislation and each issuer's official KID and prospectus.
-
-## Project tracking
-
-Documentation and backlog items for this prototype are organized in Confluence (**PRIIPs KID Field Mapping**) and Jira (**PRIIPs KID Validation** Kanban board, with `US-01` to `US-05` in **Done** and `US-06` to `US-07` in **To Do**):
-
-![Confluence Requirements Page](confluence_requirements.png)
-![Jira Kanban Board](jira_board.png)
 
 ## Next steps
 
